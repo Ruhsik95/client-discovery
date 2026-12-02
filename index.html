@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Business Needs Questionnaire</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f3ee; --bg2:#ece9e1; --ink:#1c1f24; --muted:#6b7078; --line:#dcd8cd;
+  --card:#ffffff; --accent:#245a52; --accent-ink:#ffffff; --accent-soft:#e3eeeb; --danger:#b3422f;
+  --radius:14px;
+  --serif:'Fraunces',Georgia,'Times New Roman',serif;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:var(--sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow:hidden}
+body::before,body::after{content:"";position:fixed;z-index:0;border-radius:50%;filter:blur(90px);opacity:.55;pointer-events:none}
+body::before{width:46vw;height:46vw;left:-14vw;top:-18vw;background:#cfe2dd}
+body::after{width:40vw;height:40vw;right:-12vw;bottom:-16vw;background:#e8dcc4}
+#app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+#progress{position:fixed;top:0;left:0;right:0;height:4px;background:rgba(0,0,0,.06);z-index:10}
+#progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .6s cubic-bezier(.2,.8,.2,1);border-radius:0 4px 4px 0}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:18px clamp(18px,4vw,40px);font-size:13px;color:var(--muted)}
+.brand{font-weight:600;letter-spacing:.02em;color:var(--ink);display:flex;align-items:center;gap:9px}
+.brand .dot{width:10px;height:10px;border-radius:3px;background:var(--accent);display:inline-block;transform:rotate(45deg)}
+#saved{opacity:0;transition:opacity .4s}
+#saved.on{opacity:1}
+#stage{position:relative;flex:1;min-height:0}
+.screen{position:absolute;inset:0;overflow-y:auto;display:flex;padding:8px clamp(20px,5vw,60px) 110px;-webkit-overflow-scrolling:touch}
+.inner{margin:auto;width:100%;max-width:720px}
+.screen.wide .inner{max-width:860px}
+.in-fwd{animation:inFwd .55s cubic-bezier(.2,.8,.2,1) both}
+.out-fwd{animation:outFwd .38s cubic-bezier(.5,0,.8,.4) both;pointer-events:none}
+.in-back{animation:inBack .55s cubic-bezier(.2,.8,.2,1) both}
+.out-back{animation:outBack .38s cubic-bezier(.5,0,.8,.4) both;pointer-events:none}
+@keyframes inFwd{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:none}}
+@keyframes outFwd{to{opacity:0;transform:translateY(-46px)}}
+@keyframes inBack{from{opacity:0;transform:translateY(-46px)}to{opacity:1;transform:none}}
+@keyframes outBack{to{opacity:0;transform:translateY(46px)}}
+.kicker{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:0 0 14px}
+h1,h2{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(34px,6.5vw,58px);line-height:1.08}
+h2.q{font-size:clamp(23px,3.9vw,34px);line-height:1.22}
+.lead{font-size:clamp(16px,2.2vw,19px);line-height:1.55;color:#40454c;margin:18px 0 0;max-width:34em}
+.hint{color:var(--muted);font-size:15px;margin:10px 0 0}
+.meta{display:flex;gap:18px;flex-wrap:wrap;margin:26px 0 0;font-size:14px;color:var(--muted)}
+.meta span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:middle}
+.bignum{font-family:var(--serif);font-size:clamp(70px,16vw,150px);line-height:.9;color:var(--accent);opacity:.9;margin:0 0 6px}
+.btn{font:inherit;font-weight:600;font-size:16px;border:0;border-radius:11px;padding:13px 22px;cursor:pointer;background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;gap:10px;transition:transform .15s,box-shadow .15s,background .15s;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(36,90,82,.28)}
+.btn:active{transform:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.ghost:hover{background:var(--card);box-shadow:none}
+.btn.small{padding:9px 14px;font-size:14px}
+.btn kbd{font:inherit;font-size:12px;font-weight:500;opacity:.75}
+.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:30px}
+.enterhint{font-size:13px;color:var(--muted)}
+:focus-visible{outline:3px solid #7fb0a6;outline-offset:2px}
+.field{margin-top:28px}
+.field input[type=text],.field input[type=email],.field input[type=tel],.field textarea,.other-in{width:100%;font:inherit;font-size:clamp(20px,3vw,26px);color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--line);padding:10px 2px;border-radius:0;outline:0;transition:border-color .2s;resize:none}
+.field textarea{font-size:clamp(17px,2.4vw,21px);line-height:1.5;min-height:140px;border:2px solid var(--line);border-radius:12px;padding:14px 16px;background:rgba(255,255,255,.6)}
+.field input:focus,.field textarea:focus,.other-in:focus{border-color:var(--accent)}
+.field ::placeholder{color:#b1b0a8}
+.err{color:var(--danger);font-size:14px;min-height:20px;margin-top:10px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.opts{display:grid;gap:10px;margin-top:26px}
+.opts.two{grid-template-columns:1fr 1fr}
+@media(max-width:640px){.opts.two{grid-template-columns:1fr}}
+.opt{font:inherit;text-align:left;display:flex;align-items:center;gap:14px;padding:13px 16px;background:rgba(255,255,255,.72);border:1.5px solid var(--line);border-radius:var(--radius);cursor:pointer;color:var(--ink);font-size:16.5px;line-height:1.35;transition:border-color .15s,background .15s,transform .15s}
+.opt:hover{border-color:#a9c4be;background:#fff;transform:translateX(3px)}
+.opt .key{flex:none;width:26px;height:26px;border-radius:7px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--muted);background:#fff;transition:all .15s}
+.multi .opt .key{border-radius:50%}
+.opt.on{border-color:var(--accent);background:var(--accent-soft)}
+.opt.on .key{background:var(--accent);border-color:var(--accent);color:#fff}
+.multi .opt.on .key::before{content:"✓"}
+.multi .opt.on .key{font-size:0}
+.multi .opt.on .key::before{font-size:13px}
+.other-wrap{margin-top:12px}
+.other-in{font-size:18px;border:1.5px solid var(--line);border-radius:10px;padding:11px 14px;background:#fff}
+.note-wrap{margin-top:22px}
+.note-wrap label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.slider{margin-top:34px}
+.slider .val{font-family:var(--serif);font-size:clamp(26px,5vw,40px);min-height:1.3em;color:var(--accent);margin-bottom:18px}
+.slider .val.empty{color:#b1b0a8}
+.slider input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:8px;background:var(--line);outline:0;margin:0}
+.slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--accent);border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:grab}
+.slider input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--accent);border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:grab}
+.slider.untouched input[type=range]::-webkit-slider-thumb{background:#fff;border-color:var(--accent)}
+.slider.untouched input[type=range]::-moz-range-thumb{background:#fff;border-color:var(--accent)}
+.ticks{display:flex;justify-content:space-between;margin-top:14px;gap:6px}
+.tick{font:inherit;font-size:13px;color:var(--muted);background:none;border:0;cursor:pointer;flex:1;text-align:center;padding:4px 2px;line-height:1.25;border-radius:6px}
+.tick:first-child{text-align:left}.tick:last-child{text-align:right}
+.tick.on{color:var(--accent);font-weight:600}
+.slider .opt{margin-top:22px;display:inline-flex}
+nav.foot{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px clamp(16px,4vw,40px) calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 55%,rgba(245,243,238,0))}
+.nav-btns{display:flex;gap:8px}
+.nbtn{width:44px;height:44px;border-radius:11px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:grid;place-items:center;font-size:18px;color:var(--ink);transition:all .15s}
+.nbtn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.nbtn:disabled{opacity:.35;cursor:default}
+.pct{font-size:13px;color:var(--muted)}
+.gauges{display:grid;gap:16px;margin-top:26px}
+.gauge-card{background:rgba(255,255,255,.72);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px 18px}
+.gauge-card .g-label{font-weight:600;font-size:16px;line-height:1.4;margin-bottom:8px}
+.gauge-card .val{font-family:var(--serif);font-size:clamp(20px,3.5vw,28px);color:var(--accent);margin:4px 0 12px;min-height:1.2em}
+.gauge-card .val.empty{color:#b1b0a8}
+.cal-wrap{margin-top:22px;background:#fff;border:1.5px solid var(--line);border-radius:16px;overflow:hidden;min-height:420px}
+#cal-embed{width:100%;min-height:520px;overflow:auto}
+.dev-note{margin-top:22px;border:2px dashed #c9a24b;background:#fbf4e2;border-radius:14px;padding:16px 18px;font-size:15px;line-height:1.5;color:#5b4410}
+.dev-note code{background:rgba(0,0,0,.07);padding:1px 6px;border-radius:5px;font-size:13.5px}
+.book-ok{margin-top:22px;background:var(--accent-soft);border:1.5px solid #b9d3cd;border-radius:14px;padding:16px 18px;color:var(--accent);font-size:16px;line-height:1.5}
+.book-ok b{display:block;font-size:18px;margin-bottom:2px}
+.book-ok a{color:var(--accent)}
+.linkrow{display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center;margin-top:18px;font-size:14px;color:var(--muted)}
+.linkbtn{font:inherit;font-size:14px;color:var(--accent);background:none;border:0;padding:2px 0;cursor:pointer;text-decoration:underline}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.focus-list{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:8px}
+.focus-list li{background:rgba(255,255,255,.72);border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;font-size:16px;line-height:1.35}
+.focus-list li em{display:block;font-style:normal;font-size:13px;color:var(--muted);margin-top:3px}
+.chk{width:74px;height:74px;border-radius:50%;background:var(--accent);display:grid;place-items:center;margin-bottom:22px;animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
+.chk svg{width:38px;height:38px;stroke:#fff;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:draw .6s .35s ease forwards}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.summary{margin-top:34px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px)}
+.summary h3{font-family:var(--serif);font-weight:500;font-size:20px;margin:28px 0 6px;color:var(--accent);padding-bottom:8px;border-bottom:1px solid var(--line)}
+.summary h3:first-child{margin-top:0}
+.sum-row{padding:12px 0;border-bottom:1px dashed var(--line);display:grid;grid-template-columns:1fr auto;gap:4px 12px}
+.sum-row:last-child{border-bottom:0}
+.sum-q{font-size:13.5px;color:var(--muted);grid-column:1}
+.sum-a{font-size:16px;grid-column:1;white-space:pre-wrap;word-break:break-word}
+.sum-a.skip{color:#b1b0a8;font-style:italic}
+.sum-edit{grid-column:2;grid-row:1/3;align-self:center;font:inherit;font-size:13px;color:var(--accent);background:none;border:0;cursor:pointer;text-decoration:underline}
+.status{margin-top:18px;font-size:14px;padding:11px 14px;border-radius:10px;background:var(--accent-soft);color:var(--accent)}
+.status.bad{background:#f7e3de;color:var(--danger)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;z-index:30;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.on{opacity:1}
+#print-area{display:none}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+@media(max-width:560px){.actions .enterhint{display:none}.pct{display:none}}
+@media print{
+  body{overflow:visible;background:#fff;height:auto}
+  body::before,body::after,#app,.toast{display:none!important}
+  html{height:auto}
+  #print-area{display:block;font-family:var(--sans);color:#000;padding:0}
+  #print-area h1{font-size:26px;margin-bottom:4px}
+  #print-area .pmeta{color:#555;font-size:12px;margin-bottom:18px}
+  #print-area h3{font-family:var(--serif);font-size:16px;margin:20px 0 6px;border-bottom:1px solid #999;padding-bottom:4px;page-break-after:avoid}
+  #print-area .r{padding:6px 0;border-bottom:1px dotted #bbb;page-break-inside:avoid}
+  #print-area .r b{display:block;font-weight:500;color:#555;font-size:11.5px}
+  #print-area .r span{font-size:13px;white-space:pre-wrap}
+}
+</style>
+</head>
+<body>
+<div id="progress"><i></i></div>
+<div id="app">
+  <header class="top">
+    <div class="brand"><span class="dot"></span><span id="brandName"></span></div>
+    <div id="saved">Progress saved</div>
+  </header>
+  <main id="stage" aria-live="polite"></main>
+  <nav class="foot" id="foot">
+    <span class="pct" id="pct"></span>
+    <div class="nav-btns">
+      <button class="nbtn" id="prevBtn" aria-label="Previous question" title="Previous">↑</button>
+      <button class="nbtn" id="nextBtn" aria-label="Next question" title="Next">↓</button>
+    </div>
+  </nav>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div id="print-area"></div>
+
+<script>
+/* ============================================================
+   CONFIGURATION
+   ============================================================ */
+// Where the final "Submit" button POSTs the JSON payload (Content-Type: application/json).
+// Example: an n8n Webhook node (method POST) such as 'https://n8n.example.com/webhook/client-questionnaire'.
+// Nothing is ever sent until the client clicks Submit. If empty, Submit shows a "not set up" message.
+// For n8n, enable "Allowed Origins (CORS)" on the Webhook node for the host serving this file.
+// The exact payload is documented in PAYLOAD.md (next to this file).
+const SUBMIT_WEBHOOK_URL = 'https://n8n.srv1187353.hstgr.cloud/webhook/client-questionnaire';
+
+// Cal.com booking link for the mandatory "book your workflow prototype session" step,
+// in the form 'username/event-slug' (e.g. 'kishur/prototype-review'). Leave EMPTY until the
+// Cal.com event exists; the booking step then shows a developer-only notice.
+// Cal.com event settings that MUST be configured in the Cal.com dashboard (not enforceable from this file):
+//   - Location: Google Meet (connect Google Calendar + Google Meet in Cal.com)
+//   - Minimum notice: 14 days   -> earliest bookable date is 2 weeks away
+//   - Limit future bookings / rolling period: 28 days (calendar days) -> latest is 4 weeks away
+//   - Calendars to check for conflicts: Google Calendar (so busy slots are hidden)
+const CAL_LINK = 'fantasy-island-agwmfu/workflow-prototype-review';
+const CAL_ORIGIN = 'https://app.cal.com';        // use your own host if self-hosting Cal.com
+const CAL_EMBED_JS = 'https://app.cal.com/embed/embed.js';
+const BOOKING_TITLE = 'Book your workflow prototype session (Google Meet)';
+// Dev helpers (the "simulate booking" button) only appear on file://, localhost or ?dev=1
+const DEV_MODE = location.protocol==='file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&]dev=1\b/.test(location.search);
+
+const BRAND_NAME   = 'Business Needs Questionnaire';
+const PREPARED_BY  = 'Kishur Ramadas';   // shown on the welcome screen; set '' to hide
+const STORAGE_KEY  = 'client-questionnaire-v4';
+
+/* ============================================================
+   QUESTION CONTENT
+   ============================================================ */
+const O = '__other__'; // sentinel: "Something else" option that reveals a text box
+
+const TOPICS = [
+  {id:'status', letter:'A', title:'Status Visibility & Customer Updates'},
+  {id:'leads',  letter:'A', title:'Lead & Inquiry Response Speed', mappedBy:'text'},
+  {id:'maint',  letter:'B', title:'Maintenance & Vendor Coordination'},
+  {id:'rent',   letter:'C', title:'Rent Collection & Arrears'},
+  {id:'turn',   letter:'D', title:'Turnover & Renovation Coordination'},
+  {id:'docs',   letter:'E', title:'Document Chaos'},
+  {id:'owner',  letter:'F', title:'Owner Communication & Reporting'},
+  {id:'meet',   letter:null, title:'Meeting Notes & Summaries'}
+];
+const PAIN_OPTS=['A minor annoyance','Noticeable','Significant','Painful','Critical'];
+const HOURS_OPTS=['Under 5 hours','5–10 hours','10–20 hours','More than 20 hours'];
+const HOURS_MID=[2.5,7.5,15,25];
+const CONTACT_IDS=['name','company','email','phone'];
+function topicById(id){ return TOPICS.find(t=>t.id===id); }
+function letterFromOptIndex(i){ return (i>=0 && i<=5) ? 'ABCDEF'[i] : null; }
+function gaugeVal(id,i,a){ const v=(((a||A())[id]||{}).values||{})[i]; return (v===0||v>0)?v:null; }
+function letterPicked(sourceId,letter,a){ return (((a||A())[sourceId]||{}).sel||[]).some(i=>letterFromOptIndex(i)===letter); }
+function letterPain(letter,a){
+  const sel=(((a||A()).priority||{}).sel||[]);
+  const i=sel.find(ix=>letterFromOptIndex(ix)===letter);
+  if(i===undefined) return null;
+  const v=gaugeVal('priorityGauges',i,a); return v==null?null:v+1;
+}
+function letterHoursBand(letter,a){
+  const sel=(((a||A()).hoursArea||{}).sel||[]);
+  const i=sel.find(ix=>letterFromOptIndex(ix)===letter);
+  if(i===undefined) return null;
+  return gaugeVal('hoursGauges',i,a);
+}
+function rankedTopics(a){
+  a=a||A();
+  const order='ABCDEF';
+  const items=TOPICS.filter(t=>t.letter).map(t=>{
+    const inQ1=letterPicked('priority',t.letter,a);
+    const inQ2=letterPicked('hoursArea',t.letter,a);
+    const pain=inQ1?letterPain(t.letter,a):null;
+    const hoursBand=inQ2?letterHoursBand(t.letter,a):null;
+    const hoursPerWeek=(hoursBand===0||hoursBand>0)?HOURS_MID[hoursBand]:null;
+    return {id:t.id, letter:t.letter, title:t.title, mappedBy:t.mappedBy||'letter',
+      inQ1,inQ2, pain, hoursBand, hoursPerWeek, group:inQ1?0:(inQ2?1:9)};
+  }).filter(t=>t.inQ1||t.inQ2);
+  const fallback=!items.length;
+  const list=(fallback?TOPICS.map(t=>({id:t.id,letter:t.letter,title:t.title,mappedBy:t.mappedBy||(t.letter?'letter':'none'),
+    inQ1:false,inQ2:false,pain:null,hoursBand:null,hoursPerWeek:null,group:2})):items).slice();
+  list.sort((x,y)=>{
+    if(!fallback){
+      if(x.group!==y.group) return x.group-y.group;
+      const dp=(y.pain||0)-(x.pain||0); if(dp) return dp;
+      const dh=(y.hoursPerWeek||0)-(x.hoursPerWeek||0); if(dh) return dh;
+    }
+    const lx=x.letter?order.indexOf(x.letter):99, ly=y.letter?order.indexOf(y.letter):99;
+    if(lx!==ly) return lx-ly;
+    return ((x.mappedBy==='text')?1:0)-((y.mappedBy==='text')?1:0);
+  });
+  return {topics:list, fallback};
+}
+function topicScoreLabel(t){
+  const bits=[];
+  if(t.pain) bits.push(PAIN_OPTS[t.pain-1]+' ('+t.pain+'/5)');
+  if(t.hoursBand===0||t.hoursBand>0) bits.push(HOURS_OPTS[t.hoursBand]+' a week');
+  return bits.join(' · ');
+}
+function syncGauges(sourceId,gaugeId){
+  const sel=(((A()[sourceId]||{}).sel||[])).map(String);
+  const vals=Object.assign({},((A()[gaugeId]||{}).values||{}));
+  let changed=false;
+  for(const k of Object.keys(vals)){ if(!sel.includes(k)){ delete vals[k]; changed=true; } }
+  if(changed||!A()[gaugeId]) setAns(gaugeId,{values:vals});
+}
+const onTopic = id => A => rankedTopics(A).topics.some(t=>t.id===id);
+const picked = (id, ...idx) => A => { const s=(A[id]&&A[id].sel)||[]; return s.some(i=>idx.includes(i)); };
+function listJoin(arr){
+  if(!arr.length) return '';
+  if(arr.length===1) return arr[0];
+  if(arr.length===2) return arr[0]+' and '+arr[1];
+  return arr.slice(0,-1).join(', ')+', and '+arr[arr.length-1];
+}
+function phase2Blurb(){
+  const r=rankedTopics();
+  if(r.fallback) return 'Your earlier answers didn’t point to a specific area, so we’ll walk through each of the main ones.';
+  return 'Based on your answers, we’ll dig into: '+listJoin(r.topics.map(t=>t.title))+'.';
+}
+
+const SECTIONS = {
+  contact:{name:'About you'},
+  s1:{n:1,name:'Your priorities',     blurb:'Let’s start with the big picture: where your team’s time goes and what would make the biggest difference.', mins:'about 3 minutes'},
+  s2:{n:2,name:'Where things get stuck', blurb:'Now we’ll look closer at the specific areas that came up in your first answers.', mins:'about 4 minutes'},
+  s3:{n:3,name:'Your ideal outcome',  blurb:'Imagine the problem is solved. What does that look like, and how hands-on do you want to stay?', mins:'about 2 minutes'},
+  s4:{n:4,name:'Time & value',        blurb:'Last part: a rough sense of the time involved, and what matters most to you.', mins:'under a minute'}
+};
+
+const QUESTIONS = [
+  /* ---- contact ---- */
+  {id:'name',sec:'contact',type:'short',inputType:'text',required:true,autocomplete:'name',placeholder:'Type your name…',
+    title:'First things first: what’s your name?'},
+  {id:'company',sec:'contact',type:'short',inputType:'text',required:true,autocomplete:'organization',placeholder:'Type your company name…',
+    title:A=>`Nice to meet you${firstName(A)?', '+firstName(A):''}. What’s your company called?`},
+  {id:'email',sec:'contact',type:'short',inputType:'email',required:false,autocomplete:'email',placeholder:'name@company.com',
+    title:'And what’s the best email address to reach you on?',hint:'Optional — skip if you’d rather not share it. We’ll only use it to follow up.'},
+  {id:'phone',sec:'contact',type:'short',inputType:'tel',required:false,autocomplete:'tel',placeholder:'e.g. +60 12 345 6789',
+    title:'And a phone number, if that’s easier?',hint:'Optional — skip if you’d rather not share it.'},
+
+  /* ---- Part 1: priorities (Notion Phase 1) ---- */
+  {id:'priority',sec:'s1',type:'multi',
+    title:'If you could fix a few things in the next few months — the ones that would free up the most time or protect the most revenue — what would they be?',
+    hint:'Choose one or more.',
+    opts:['Getting faster, more accurate replies to tenants or leads (less “let me check”)',
+          'Handling maintenance requests and coordinating vendors more smoothly',
+          'Collecting rent without having to chase late payments',
+          'Speeding up turnovers, renovations, or getting units ready to re-let',
+          'Processing invoices, receipts and other documents with less manual work',
+          'Keeping owners updated without someone compiling reports by hand', O], otherLabel:'Something else (please describe briefly)'},
+  {id:'priorityGauges',sec:'s1',type:'gauges',source:'priority',required:true,
+    title:'How much is each of these costing you right now?',
+    hint:'Slide to choose for every item you picked.',
+    opts:PAIN_OPTS, show:A=>(((A.priority||{}).sel||[]).length>0)},
+  {id:'hoursArea',sec:'s1',type:'multi',
+    title:'In a typical week, which of these take up the most staff hours?',
+    hint:'Choose one or more.',
+    opts:['Answering status questions and follow-ups from tenants or leads',
+          'Logging, assigning and updating maintenance or repair requests',
+          'Chasing rent payments or sending reminders',
+          'Coordinating contractors, approvals and progress on turnovers or renovations',
+          'Keying in or searching for invoices, receipts and delivery notes',
+          'Preparing updates or reports for property owners', O], otherLabel:'Something else (please describe briefly)'},
+  {id:'hoursGauges',sec:'s1',type:'gauges',source:'hoursArea',required:true,
+    title:'Roughly how many hours a week does your team spend on each of these?',
+    hint:'Slide to choose for every item you picked. A rough guess is perfect.',
+    opts:HOURS_OPTS, show:A=>(((A.hoursArea||{}).sel||[]).length>0)},
+  {id:'afterHours',sec:'s1',type:'single',
+    title:'How often do messages from tenants or leads arrive outside normal working hours but still need some kind of attention?',
+    opts:['Almost every day','A few times a week','Only occasionally','Rarely',O]},
+  {id:'afterHoursFu',sec:'s1',type:'single',show:picked('afterHours',0,1),
+    title:'What usually happens to those messages until the next working day?',
+    opts:['They sit unanswered','Someone replies if they happen to see them','A basic “we’ll check tomorrow” message goes out','They’re handled by whoever is on duty',O]},
+  {id:'repetitive',sec:'s1',type:'single',
+    title:'Of the messages you receive, roughly how many are repetitive questions (status updates, “has it been done yet?”, simple info requests) versus genuinely new issues?',
+    opts:['Most are repetitive (more than half)','About half and half','Most are new or unique issues','Hard to say',O]},
+  {id:'repetitiveFu',sec:'s1',type:'multi',show:picked('repetitive',0,1),
+    title:'Which repetitive questions come up the most?',hint:'Choose as many as apply.',
+    opts:['Maintenance or repair status','Payment or rent status','Scheduling or timing questions','Document or approval status',O]},
+  {id:'apps',sec:'s1',type:'multi',
+    title:'Which apps and tools does your team use on a daily basis?',hint:'Choose as many as apply.',
+    opts:['WhatsApp','Email','Excel / Google Sheets','Property management software','Accounting software','Shared folders (Drive, Dropbox…)','Phone calls',O], otherLabel:'Other apps (please list)'},
+  {id:'slowest',sec:'s1',type:'long',
+    title:'What are the top 3 types of messages that currently take the longest to resolve?',hint:'A few words for each is plenty.',placeholder:'1. …\n2. …\n3. …'},
+  {id:'leadChasing',sec:'s1',type:'long',
+    title:'From the moment someone shows interest until they sign or move in, which steps still need manual chasing or repeated messages?',placeholder:'Walk us through it in your own words…'},
+
+  /* ---- Part 2: deep-dives (Notion Phase 2) ---- */
+  // Documents
+  {id:'docs1',sec:'s2',topic:'docs',type:'single',show:onTopic('docs'),
+    title:'How do most invoices, receipts and delivery notes reach you?',
+    opts:['Email','WhatsApp','Paper','A mix of everything',O]},
+  {id:'docs2',sec:'s2',topic:'docs',type:'single',show:onTopic('docs'),
+    title:'Who currently types in or files them, and how long does that take each week?',
+    opts:['One person, under 5 hours a week','One person, 5+ hours a week','Several people share the work','It often gets delayed',O]},
+  {id:'docs3',sec:'s2',topic:'docs',type:'single',show:onTopic('docs'),
+    title:'When you need one later, how do you usually find it?',
+    opts:['Search through email or WhatsApp','Look through folders or spreadsheets','Ask someone, or ask for it to be resent','It’s usually easy to find',O]},
+
+  // Status visibility
+  {id:'status1',sec:'s2',topic:'status',type:'single',show:onTopic('status'),
+    title:'When someone asks for an update, what usually happens first?',
+    opts:['Staff check with a colleague or another system','The information is scattered across WhatsApp, email and spreadsheets','Someone looks it up manually, every time','We send a holding reply (“let me check and get back to you”)',O]},
+  {id:'status2',sec:'s2',topic:'status',type:'single',show:onTopic('status'),
+    title:'How often does that lead to a second or third message from the tenant?',
+    opts:['Very often','Sometimes','Rarely','Almost never',O]},
+  {id:'status3',sec:'s2',topic:'status',type:'single',show:onTopic('status'),
+    title:'What’s the most common status people ask about?',
+    opts:['Maintenance or repair progress','Whether a payment was received','Application or approval status','Move-in / move-out timing',O]},
+
+  // Maintenance
+  {id:'maint1',sec:'s2',topic:'maint',type:'single',show:onTopic('maint'),
+    title:'How are most maintenance requests handled when they first arrive?',
+    opts:['Logged manually, then assigned later','The tenant gets no immediate confirmation','Several people touch it before anything happens','Status only updates when the tenant follows up',O]},
+  {id:'maint2',sec:'s2',topic:'maint',type:'single',show:onTopic('maint'),
+    title:'How do you decide which vendor to send?',
+    opts:['The team discusses it','Whoever is available','A fixed vendor list for each trade','Whoever is free or cheapest',O]},
+  {id:'maint3',sec:'s2',topic:'maint',type:'single',show:onTopic('maint'),
+    title:'What’s the usual time from a request coming in to the tenant knowing someone is assigned?',
+    opts:['Under 1 hour','Same day','Next day or longer','Only when they ask again',O]},
+
+  // Rent
+  {id:'rent1',sec:'s2',topic:'rent',type:'single',show:onTopic('rent'),
+    title:'How are rent reminders and late payments handled today?',
+    opts:['Manual WhatsApp or email reminders','Someone checks a list and follows up','Often only after the rent is already late','Mostly automated',O]},
+  {id:'rent2',sec:'s2',topic:'rent',type:'slider',show:onTopic('rent'),
+    title:'Roughly how many hours a month go into chasing payments?',
+    opts:['Under 5 hours','5–15 hours','15–30 hours','More than 30 hours',O], otherLabel:'Something else / not sure'},
+  {id:'rent3',sec:'s2',topic:'rent',type:'single',show:onTopic('rent'),
+    title:'Are owners notified automatically when rent is late?',
+    opts:['Yes','Only if someone remembers to tell them','No','Sometimes',O]},
+
+  // Turnover
+  {id:'turn1',sec:'s2',topic:'turn',type:'single',show:onTopic('turn'),
+    title:'Where do most delays happen on turnovers or renovations?',
+    opts:['Waiting for owner approval','Getting and comparing contractor quotes','Tracking what’s done versus still pending','Updating owners or the next tenant',O]},
+  {id:'turn2',sec:'s2',topic:'turn',type:'single',show:onTopic('turn'),
+    title:'How do you currently share progress photos or status?',
+    opts:['WhatsApp messages','Email','Only when someone asks','A shared folder or system',O]},
+  {id:'turn3',sec:'s2',topic:'turn',type:'single',show:onTopic('turn'),
+    title:'What usually causes a unit to stay vacant longer than planned?',
+    opts:['Slow approvals','Contractor delays','Incomplete scope or rework','Waiting for final checks',O]},
+
+  // Owners
+  {id:'owner1',sec:'s2',topic:'owner',type:'single',show:onTopic('owner'),
+    title:'How do owners receive updates today?',
+    opts:['Only when they ask','Someone manually compiles a report','Updates are irregular or delayed','Regular reports already exist',O]},
+  {id:'owner2',sec:'s2',topic:'owner',type:'single',show:onTopic('owner'),
+    title:'What information do owners ask for most often?',
+    opts:['Maintenance status and costs','Vacancy or leasing progress','A financial summary','Photos or proof of work',O]},
+  {id:'owner3',sec:'s2',topic:'owner',type:'slider',show:onTopic('owner'),
+    title:'How long does it take to prepare a typical owner update?',
+    opts:['Under 30 minutes','30–60 minutes','1–2 hours','More than 2 hours',O], otherLabel:'Something else / not sure'},
+
+  // Leads
+  {id:'leads1',sec:'s2',topic:'leads',type:'single',show:onTopic('leads'),
+    title:'How quickly does a new enquiry usually get a useful first reply?',
+    opts:['Within minutes','Within a few hours','Same day or next day','Longer, or it depends who sees it',O]},
+  {id:'leads2',sec:'s2',topic:'leads',type:'single',show:onTopic('leads'),
+    title:'What’s the main reason for any delay?',
+    opts:['The right person is busy','We need to check availability or details first','The message sits until someone notices it','There’s no clear owner for new leads',O]},
+
+  // Meetings
+  {id:'meet1',sec:'s2',topic:'meet',type:'single',show:onTopic('meet'),
+    title:'How are notes from calls or site meetings captured?',
+    opts:['Typed manually, during or after','From memory later','Recorded, but still summarised by hand','Often incomplete',O]},
+  {id:'meet2',sec:'s2',topic:'meet',type:'single',show:onTopic('meet'),
+    title:'Do action items sometimes get missed after a call?',
+    opts:['Often','Sometimes','Rarely','Almost never',O]},
+
+  /* ---- Part 3: end product & expectations (Notion Phase 3) ---- */
+  {id:'prefer',sec:'s3',type:'multi',
+    title:'For the main area you’ve described, what would you prefer an AI workflow to do?',
+    opts:['Handle the routine parts fully automatically, where it’s safe to','Prepare the reply, update or document so your team only reviews and sends','Send proactive updates so people stop having to chase','Give the team one clear daily or real-time view of what’s pending',O]},
+  {id:'success',sec:'s3',type:'multi',
+    title:'What would a successful outcome look like for you once an AI workflow is in place?',hint:'Choose as many as apply.',
+    opts:['Faster replies to tenants and leads, without staff having to check first','Less time spent on repetitive admin or document work','Fewer things falling through the cracks','Better visibility for the team or owners',O]},
+  {id:'problem',sec:'s3',type:'multi',noteLabel:'In your own words (optional)',notePlaceholder:'What’s the problem you most want gone?',
+    title:'In your own words, what problem are you hoping an AI workflow will solve?',hint:'Pick any that fit, then add your own thoughts below.',
+    opts:['Slow or inconsistent customer updates','Too much manual chasing and double-checking','Documents and information are hard to find or process','The team spends too much time on low-value, repetitive tasks',O]},
+  {id:'oversight',sec:'s3',type:'single',
+    title:'How much human checking do you still want on the final output?',
+    opts:['Minimal — only for exceptions','Staff should review most things before they go out','Not sure yet',O]},
+  {id:'endProduct',sec:'s3',type:'multi',
+    title:'What kind of end product are you picturing?',hint:'Choose as many as apply.',
+    opts:['Something that replies to common questions automatically','A system that prepares drafts or summaries for staff to review and send','Automatic reminders, status updates or document handling in the background','A dashboard or daily summary the team can rely on',O]},
+
+  /* ---- Part 4: money & value (Notion Phase 4) ---- */
+  {id:'hoursTotal',sec:'s4',type:'slider',
+    title:'Roughly how many hours a week does your team spend on the manual work we’ve covered?',
+    opts:['Under 5 hours','5–15 hours','15–30 hours','More than 30 hours',O], otherLabel:'Something else / not sure'},
+  {id:'mattersMost',sec:'s4',type:'multi',
+    title:'If that time could be cut significantly, what would matter most?',
+    opts:['Freeing up staff time','Faster, more accurate responses to tenants or owners','Both of those','Reducing missed items or errors',O]},
+  {id:'anythingElse',sec:'s4',type:'long',added:true,
+    title:'Is there anything else you’d like us to know?',hint:'Optional — constraints, timelines, tools you love or hate, anything.',placeholder:'Type here…'}
+];
+
+const QBY = Object.fromEntries(QUESTIONS.map(q=>[q.id,q]));
+const SEC_LABEL = id => id==='contact' ? SECTIONS.contact.name : `Part ${SECTIONS[id].n} · ${SECTIONS[id].name}`;
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let state = { answers:{}, cur:'welcome', submitted:false, started:false, booking:null };
+function loadState(){
+  try{ const s=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null'); if(s&&s.answers) state=Object.assign(state,s); }catch(e){}
+}
+let saveTimer;
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  const el=$('#saved'); el.classList.add('on'); clearTimeout(saveTimer); saveTimer=setTimeout(()=>el.classList.remove('on'),1400);
+}
+const A = () => state.answers;
+function firstName(a){ const n=((a||A()).name||{}).text||''; return n.trim().split(/\s+/)[0]||''; }
+
+/* ============================================================
+   STEPS
+   ============================================================ */
+function allSteps(){
+  const out=[{key:'welcome',k:'welcome'}]; let last='contact';
+  for(const q of QUESTIONS){
+    if(q.sec!==last){ out.push({key:'intro:'+q.sec,k:'intro',sec:q.sec}); last=q.sec; }
+    out.push({key:'q:'+q.id,k:'q',q});
+  }
+  out.push({key:'booking',k:'booking'});
+  out.push({key:'end',k:'end'});
+  return out;
+}
+const STEPS = allSteps();
+function visible(){
+  const steps=STEPS.filter(s=> s.k!=='q' || !s.q.show || s.q.show(A()));
+  const order=new Map(rankedTopics().topics.map((t,i)=>[t.id,i]));
+  const out=[];
+  for(let i=0;i<steps.length;){
+    if(steps[i].k==='q' && steps[i].q.sec==='s2' && steps[i].q.topic){
+      const block=[];
+      while(i<steps.length && steps[i].k==='q' && steps[i].q.sec==='s2' && steps[i].q.topic){ block.push(steps[i]); i++; }
+      block.sort((a,b)=>(order.get(a.q.topic)??99)-(order.get(b.q.topic)??99));
+      out.push(...block);
+    } else { out.push(steps[i]); i++; }
+  }
+  return out;
+}
+function curIndex(vs){ const i=vs.findIndex(s=>s.key===state.cur); return i<0?0:i; }
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const titleOf = q => typeof q.title==='function' ? q.title(A()) : q.title;
+const LETTERS='ABCDEFGHIJKLMNOP';
+const optLabel = (q,o) => o===O ? (q.otherLabel||'Something else (please describe)') : o;
+
+function answerParts(q){
+  const a=A()[q.id]; if(!a) return {labels:[],other:'',note:'',text:''};
+  if(q.type==='short'||q.type==='long') return {labels:[],other:'',note:'',text:(a.text||'').trim()};
+  const labels=[]; let other='';
+  (a.sel||[]).forEach(i=>{ const o=q.opts[i]; if(o===undefined) return; if(o===O){ other=(a.other||'').trim(); labels.push('Other'+(other?': '+other:'')); } else labels.push(o); });
+  return {labels,other,note:(a.note||'').trim(),text:''};
+}
+function gaugeEntries(q){
+  const src=QBY[q.source]; if(!src) return [];
+  const sel=((A()[src.id]||{}).sel||[]);
+  const vals=((A()[q.id]||{}).values||{});
+  return sel.map(i=>{
+    const option=src.opts[i]===O?('Other'+(((A()[src.id]||{}).other)?': '+(A()[src.id].other):'')):src.opts[i];
+    const idx=vals[i], has=(idx===0||idx>0);
+    return {option, letter:letterFromOptIndex(i), index:has?idx:null, label:has?q.opts[idx]:null,
+            score:has?(q.id==='priorityGauges'?idx+1:HOURS_MID[idx]):null};
+  });
+}
+function answerText(q){
+  if(q.type==='gauges'){
+    return gaugeEntries(q).map(e=>e.option+' — '+(e.label||'(not rated)')).join('\n');
+  }
+  const p=answerParts(q);
+  if(q.type==='short'||q.type==='long') return p.text;
+  const parts=[...p.labels]; let s=parts.join('; ');
+  if(p.note) s += (s?'\n':'')+'Notes: '+p.note;
+  return s;
+}
+function collect(){
+  const sections=[]; const vs=visible().filter(s=>s.k==='q');
+  const rows=vs.map(s=>({q:s.q,text:answerText(s.q)}));
+  return rows;
+}
+function bookingInfo(){
+  const b=state.booking; if(!b) return null;
+  return {uid:b.uid||null, title:b.title||null, startTime:b.startTime||null, endTime:b.endTime||null, status:b.status||null,
+          meetingUrl:b.meetingUrl||null, eventTypeId:(b.eventTypeId===0||b.eventTypeId)?b.eventTypeId:null, bookedAt:b.bookedAt||null, simulated:!!b.simulated};
+}
+function gaugeFlat(q){
+  return gaugeEntries(q).map(e=>{
+    if(e.label===null) return e.option+' = (not rated)';
+    return q.id==='priorityGauges' ? `${e.option} = ${e.label} (${e.score}/5)` : `${e.option} = ${e.label} (~${e.score} h/wk)`;
+  }).join('; ');
+}
+function flatAnswer(q){
+  if(q.type==='gauges') return gaugeFlat(q);
+  const p=answerParts(q);
+  if(q.type==='short'||q.type==='long') return p.text;
+  let t=p.labels.join('; ');
+  if(p.note) t+=(t?' | ':'')+'Notes: '+p.note;
+  return t;
+}
+function buildPayload(){
+  const rows=collect();
+  const get=id=>((A()[id]||{}).text||'').trim();
+  const focus=rankedTopics();
+  const bk=bookingInfo();
+  const tz=(()=>{ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone||''; }catch(e){ return ''; } })();
+  const submittedAt=new Date().toISOString();
+  const ranked=focus.topics.map(t=>({id:t.id, letter:t.letter, title:t.title, mappedBy:t.mappedBy, inQ1:t.inQ1, inQ2:t.inQ2, pain:t.pain, hoursBand:t.hoursBand, hoursPerWeek:t.hoursPerWeek, group:t.group}));
+  const flat={
+    submitted_at:submittedAt, name:get('name'), company:get('company'), email:get('email'), phone:get('phone'),
+    client_timezone:tz, user_agent:navigator.userAgent,
+    booking_uid:bk?bk.uid||'':'', booking_start:bk?bk.startTime||'':'', booking_end:bk?bk.endTime||'':'',
+    booking_status:bk?bk.status||'':'', booking_meeting_url:bk?bk.meetingUrl||'':'', booking_title:bk?bk.title||'':'',
+    booking_simulated:bk&&bk.simulated?'true':'false',
+    phase2_fallback:focus.fallback?'true':'false',
+    phase2_order:focus.topics.map((t,i)=>`${i+1}. ${t.title}`+(focus.fallback?'':(topicScoreLabel(t)?' ('+topicScoreLabel(t)+')':''))).join('; ')
+  };
+  const byId=Object.fromEntries(rows.map(r=>[r.q.id,r.q]));
+  for(const q of QUESTIONS){ if(CONTACT_IDS.includes(q.id)) continue; flat['a_'+q.id]=byId[q.id]?flatAnswer(byId[q.id]):''; }
+  const gq=id=>byId[id]?gaugeEntries(byId[id]):[];
+  return {
+    schemaVersion: 2,
+    questionnaire: BRAND_NAME,
+    submittedAt,
+    userAgent: navigator.userAgent,
+    clientTimeZone: tz,
+    client:{name:get('name'),company:get('company'),email:get('email'),phone:get('phone')},
+    booking: bk,
+    priorityGauges: gq('priorityGauges'),
+    hoursGauges: gq('hoursGauges'),
+    phase2:{
+      fallback:focus.fallback,
+      formula:'Primary: Q1 pain/cost (1-5, highest first). Tiebreak: Q2 hours/week midpoints (Under 5=2.5, 5-10=7.5, 10-20=15, More than 20=25). Topics picked only in Q2 come after all Q1 topics, ordered by hours. Final tie: A-F, official A before Lead (text-mapped A). Fallback: all 8 Notion blocks if no A-F letter was picked.',
+      ranked
+    },
+    answers: rows.filter(r=>!CONTACT_IDS.includes(r.q.id)).map(r=>{
+      const p=answerParts(r.q);
+      const base={id:r.q.id, section:SEC_LABEL(r.q.sec).replace('Part ',''), topic:r.q.topic?topicById(r.q.topic).title:undefined,
+              question:titleOf(r.q), answer:r.text||null};
+      if(r.q.type==='gauges') return Object.assign(base,{gauges:gaugeEntries(r.q)});
+      return Object.assign(base,{selected:(r.q.type==='short'||r.q.type==='long')?undefined:p.labels, other:p.other||undefined, note:p.note||undefined});
+    }),
+    flat
+  };
+}
+function fmtWhen(iso){
+  if(!iso) return '';
+  const d=new Date(iso); if(isNaN(d)) return String(iso);
+  try{ return d.toLocaleString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}); }catch(e){ return d.toString(); }
+}
+function plainText(){
+  const p=buildPayload(); const L=[];
+  L.push(BRAND_NAME.toUpperCase()); L.push('Submitted: '+new Date().toLocaleString()); L.push('');
+  L.push('Name:    '+p.client.name); L.push('Company: '+p.client.company); L.push('Email:   '+(p.client.email||'(skipped)')); L.push('Phone:   '+(p.client.phone||'(skipped)')); L.push('');
+  L.push('Phase 2 focus: '+(p.phase2.fallback?'all topics (no lettered priority was picked)':p.phase2.ranked.map(t=>t.title+(topicScoreLabel(t)?(' — '+topicScoreLabel(t)):'' )).join('; ')));
+  L.push('Prototype session: '+(p.booking?(fmtWhen(p.booking.startTime)||'booked')+(p.booking.meetingUrl?' — '+p.booking.meetingUrl:''):'(not booked yet)'));
+  L.push('');
+  let lastSec='';
+  for(const r of collect()){
+    if(CONTACT_IDS.includes(r.q.id)) continue;
+    const sec=SEC_LABEL(r.q.sec)+(r.q.topic?' — '+topicById(r.q.topic).title:'');
+    if(sec!==lastSec){ L.push('== '+sec+' =='); lastSec=sec; }
+    L.push('Q: '+titleOf(r.q)); L.push('A: '+(r.text||'(skipped)').replace(/\n/g,'\n   ')); L.push('');
+  }
+  return L.join('\n');
+}
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2200); }
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+const stage=$('#stage'); let busy=false;
+
+function screenHTML(step){
+  switch(step.k){
+    case 'welcome': {
+      const resume = !!state.resume;
+      return `<div class="inner">
+        <p class="kicker">${PREPARED_BY?'Prepared by '+esc(PREPARED_BY):'Welcome'}</p>
+        <h1>Let’s understand how your business really runs.</h1>
+        <p class="lead">A short, friendly questionnaire to help us see where your team’s time goes and where we can help most. There are no wrong answers — and almost everything is optional.</p>
+        <div class="meta"><span>About 8–10 minutes</span><span>One question at a time</span><span>Saved automatically</span></div>
+        <div class="actions">
+          <button class="btn" data-act="start">${resume?'Continue where I left off':'Get started'} <kbd>↵ Enter</kbd></button>
+          ${resume?'<button class="btn ghost" data-act="restart">Start over</button>':''}
+        </div></div>`; }
+    case 'intro': {
+      const s=SECTIONS[step.sec];
+      const blurb=step.sec==='s2'?phase2Blurb():s.blurb;
+      const focus=step.sec==='s2'?rankedTopics():null;
+      const list=focus?`<ul class="focus-list">${focus.topics.map(t=>{ const sc=!focus.fallback?topicScoreLabel(t):''; return `<li>${esc(t.title)}${sc?`<em>${esc(sc)}</em>`:''}</li>`; }).join('')}</ul>`:'';
+      return `<div class="inner"><div class="bignum">${String(s.n).padStart(2,'0')}</div>
+        <p class="kicker">Part ${s.n} of 4 · ${esc(s.mins)}</p>
+        <h1>${esc(s.name)}</h1><p class="lead">${esc(blurb)}</p>${list}
+        <div class="actions"><button class="btn ghost" data-act="back">← Back</button><button class="btn" data-act="next">Continue <kbd>↵ Enter</kbd></button></div></div>`; }
+    case 'q': return questionHTML(step.q);
+    case 'booking': return bookingHTML();
+    case 'end': return endHTML();
+  }
+}
+
+function questionHTML(q){
+  const a=A()[q.id]||{};
+  const kicker=esc(SEC_LABEL(q.sec))+(q.topic?' · '+esc(topicById(q.topic).title):'');
+  let body='';
+  if(q.type==='short'){
+    body=`<div class="field"><input id="in" type="${q.inputType}" value="${esc(a.text||'')}" placeholder="${esc(q.placeholder||'')}" autocomplete="${q.autocomplete||'off'}" ${q.inputType==='email'?'inputmode="email" autocapitalize="off"':(q.inputType==='tel'?'inputmode="tel"':'')} aria-label="${esc(titleOf(q))}"></div>`;
+  } else if(q.type==='long'){
+    body=`<div class="field"><textarea id="in" placeholder="${esc(q.placeholder||'')}" aria-label="${esc(titleOf(q))}">${esc(a.text||'')}</textarea></div>`;
+  } else if(q.type==='slider'){
+    const real=q.opts.filter(o=>o!==O), hasOther=q.opts.includes(O);
+    const idx=(a.sel&&a.sel.length&&q.opts[a.sel[0]]!==O)?a.sel[0]:null;
+    body=`<div class="slider ${idx===null?'untouched':''}" id="sl"><div class="val ${idx===null?'empty':''}" id="slval">${idx===null?'Slide to choose':esc(q.opts[idx])}</div>
+      <input type="range" id="range" min="0" max="${real.length-1}" step="1" value="${idx===null?0:idx}" aria-label="${esc(titleOf(q))}">
+      <div class="ticks">${real.map((o,i)=>`<button type="button" class="tick ${idx===i?'on':''}" data-opt="${i}">${esc(o)}</button>`).join('')}</div>
+      ${hasOther?`<button type="button" class="opt ${otherSel(q,a)?'on':''}" data-opt="${q.opts.indexOf(O)}" role="checkbox"><span class="key">${LETTERS[q.opts.indexOf(O)]}</span><span>${esc(optLabel(q,O))}</span></button>`:''}</div>`;
+  } else if(q.type==='gauges'){
+    const src=QBY[q.source], sel=((A()[src.id]||{}).sel||[]), vals=(a.values||{});
+    body=`<div class="gauges">`+sel.map(i=>{
+      const label=src.opts[i]===O?('Other'+(((A()[src.id]||{}).other)?': '+(A()[src.id].other):'')):src.opts[i];
+      const idx=vals[i], has=(idx===0||idx>0);
+      return `<div class="gauge-card slider ${has?'':'untouched'}" data-g="${i}">
+        <div class="g-label">${esc(label)}</div>
+        <div class="val ${has?'':'empty'}">${has?esc(q.opts[idx]):'Slide to choose'}</div>
+        <input type="range" class="g-range" data-g="${i}" min="0" max="${q.opts.length-1}" step="1" value="${has?idx:0}" aria-label="${esc(label)}">
+        <div class="ticks">${q.opts.map((o,j)=>`<button type="button" class="tick ${has&&idx===j?'on':''}" data-g="${i}" data-opt="${j}">${esc(o)}</button>`).join('')}</div>
+      </div>`;
+    }).join('')+`</div>`;
+  } else {
+    body=`<div class="opts ${q.type==='multi'?'multi':''} ${q.opts.length>=7 && q.opts.every(o=>o===O||o.length<46)?'two':''}" role="${q.type==='multi'?'group':'radiogroup'}">`+
+      q.opts.map((o,i)=>`<button type="button" class="opt ${(a.sel||[]).includes(i)?'on':''}" data-opt="${i}" role="${q.type==='multi'?'checkbox':'radio'}" aria-checked="${(a.sel||[]).includes(i)}"><span class="key">${LETTERS[i]}</span><span>${esc(optLabel(q,o))}</span></button>`).join('')+`</div>`;
+  }
+  if(q.type!=='short'&&q.type!=='long'&&q.type!=='gauges'&&q.opts&&q.opts.includes(O)){
+    body+=`<div class="other-wrap" id="otherWrap" ${otherSel(q,a)?'':'hidden'}><input class="other-in" id="otherIn" type="text" placeholder="Please describe…" value="${esc(a.other||'')}" aria-label="Other, please describe"></div>`;
+  }
+  if(q.noteLabel){
+    body+=`<div class="note-wrap"><label for="noteIn">${esc(q.noteLabel)}</label><div class="field" style="margin-top:0"><textarea id="noteIn" placeholder="${esc(q.notePlaceholder||'')}" style="min-height:100px">${esc(a.note||'')}</textarea></div></div>`;
+  }
+  const isLast = visible().filter(s=>s.k==='q').slice(-1)[0].q.id===q.id;
+  const canBack = curIndex(visible())>0;
+  const okLabel = isLast?'Next: book your session':(q.required||(q.type==='gauges')||isAnswered(q)?'OK':'Skip');
+  return `<div class="inner"><p class="kicker">${kicker}</p><h2 class="q">${esc(titleOf(q))}</h2>
+    ${q.hint?`<p class="hint">${esc(q.hint)}</p>`:(q.type==='multi'?'<p class="hint">Choose as many as apply.</p>':'')}
+    ${body}<div class="err" id="err" role="alert"></div>
+    <div class="actions" style="margin-top:12px">${canBack?'<button class="btn ghost" data-act="back">← Back</button>':''}<button class="btn" data-act="next">${okLabel} <kbd>↵ Enter</kbd></button>
+    <span class="enterhint">${q.type==='long'?'<b>Shift ↵</b> for a new line':(q.required?'':'Optional')}</span></div></div>`;
+}
+function otherSel(q,a){ const i=q.opts.indexOf(O); return i>=0 && (a.sel||[]).includes(i); }
+function isAnswered(q){ return !!answerText(q); }
+
+function bookingCardHTML(){
+  const b=state.booking; if(!b) return '';
+  return `<b>✓ Your session is booked</b>${esc(fmtWhen(b.startTime)||'Time confirmed')}${b.simulated?' <em>(simulated — dev only)</em>':''}`+
+    (b.meetingUrl?`<br>Google Meet: <a href="${esc(b.meetingUrl)}" target="_blank" rel="noopener">${esc(b.meetingUrl)}</a>`:'<br>Your Google Meet link is in the confirmation email from Cal.com.');
+}
+function bookingHTML(){
+  const booked=!!state.booking;
+  const dev=!CAL_LINK;
+  const canBack=curIndex(visible())>0;
+  return `<div class="inner" style="max-width:860px"><p class="kicker">Last step</p>
+    <h2 class="q">${esc(BOOKING_TITLE)}</h2>
+    <p class="hint">Pick any time that suits you — we’ll walk you through a workflow prototype built around your answers. Dates shown are the days we’re free, between 2 and 4 weeks from today. A Google Meet link and calendar invite will be emailed to you.</p>
+    <div class="book-ok" id="bookOk" ${booked?'':'hidden'}>${bookingCardHTML()}</div>
+    ${dev?`<div class="dev-note"><b>Developer notice:</b> no booking link is configured. Set <code>CAL_LINK</code> (e.g. <code>'username/prototype-review'</code>) at the top of the script to show the Cal.com booking calendar here. Until then clients cannot complete this step.${DEV_MODE?`<div style="margin-top:12px"><button class="btn ghost small" data-act="simbook">Simulate a booking (dev only)</button></div>`:''}</div>`
+        :(booked?'<p class="hint" style="margin-top:16px">Need a different time? Use the reschedule link in your Cal.com confirmation email.</p>':'<div class="cal-wrap"><div id="cal-embed"></div></div>')}
+    <div class="err" id="err" role="alert"></div>
+    <div class="actions" style="margin-top:12px">${canBack?'<button class="btn ghost" data-act="back">← Back</button>':''}
+      <button class="btn" data-act="next" id="bookNext" ${booked?'':'disabled'}>Continue to review &amp; submit <kbd>↵ Enter</kbd></button>
+      <span class="enterhint" id="bookHint">${booked?'':'Booking a time is required to continue'}</span></div></div>`;
+}
+function endHTML(){
+  const rows=collect(); let html=''; let lastSec='';
+  const client=CONTACT_IDS;
+  html+=`<h3>About you</h3>`+client.map(id=>rowHTML(QBY[id],true)).join('');
+  for(const r of rows){
+    if(client.includes(r.q.id)) continue;
+    const sec=SEC_LABEL(r.q.sec);
+    if(sec!==lastSec){
+      html+=`<h3>${esc(sec)}</h3>`; lastSec=sec;
+      if(r.q.sec==='s2') html+=phase2SummaryRow();
+    }
+    html+=rowHTML(r.q,false);
+  }
+  const b=state.booking;
+  html+=`<h3>Your prototype session</h3><div class="sum-row"><div class="sum-q">Google Meet booking</div><div class="sum-a ${b?'':'skip'}">${b?esc((fmtWhen(b.startTime)||'Booked')+(b.meetingUrl?'\n'+b.meetingUrl:'')):'Not booked yet'}</div>${b?'':'<button class="sum-edit" data-act="gobooking">Book</button>'}</div>`;
+  const nameStr=firstName();
+  const submitted=!!state.submitted;
+  return `<div class="inner" style="max-width:820px;padding-top:30px"><div class="chk"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <p class="kicker">Almost done</p><h1>${submitted?'Thank you':'Review &amp; submit'}${nameStr?', '+esc(nameStr):''}.</h1>
+    <p class="lead">${submitted?'Your answers and booking have been sent to us.':'Check your answers below — you can change anything with “Edit”. When you’re happy, press Submit to send everything to us.'}</p>
+    <div class="actions">
+      <button class="btn" id="submitBtn" data-act="submit" ${(!b||submitted)?'disabled':''}>${submitted?'Submitted ✓':'Submit'}</button>
+      ${!b?'<span class="enterhint">Book your session first (see “Your prototype session” below).</span>':''}
+    </div>
+    <div class="status" id="subStatus" hidden></div>
+    <div class="linkrow"><span>Keep a copy:</span>
+      <button class="linkbtn" data-act="pdf">Download PDF</button>
+      <button class="linkbtn" data-act="copy">Copy answers</button>
+      <button class="linkbtn" data-act="txt">Save .txt</button>
+      <button class="linkbtn" data-act="json">Save .json</button>
+    </div>
+    <div class="summary" id="summary">${html}</div>
+    <div class="actions"><button class="btn ghost small" data-act="reset">Clear my answers &amp; start over</button></div></div>`;
+}
+function phase2SummaryRow(){
+  const r=rankedTopics();
+  const text=r.fallback
+    ? 'We walked through every area, because the first answers didn’t map to a specific one.'
+    : r.topics.map(t=>t.title+(topicScoreLabel(t)?' — '+topicScoreLabel(t):'')).join('\n');
+  return `<div class="sum-row"><div class="sum-q">Based on your first answers, we dug into</div><div class="sum-a">${esc(text)}</div></div>`;
+}
+function rowHTML(q,isContact){
+  const t=answerText(q);
+  return `<div class="sum-row"><div class="sum-q">${esc(titleOf(q))}</div><div class="sum-a ${t?'':'skip'}">${t?esc(t):'Skipped'}</div>${state.submitted?'':`<button class="sum-edit" data-act="edit" data-id="${q.id}">Edit</button>`}</div>`;
+}
+
+function render(dir){
+  const vs=visible(); let i=curIndex(vs); const step=vs[i]; state.cur=step.key;
+  const outgoing=$$('.screen',stage);
+  const el=document.createElement('section'); el.className='screen'+((step.k==='end'||step.k==='booking')?' wide':'');
+  el.innerHTML=screenHTML(step);
+  el.classList.add(outgoing.length?(dir==='back'?'in-back':'in-fwd'):'in-fwd');
+  stage.appendChild(el);
+  outgoing.forEach(old=>{ old.classList.add(dir==='back'?'out-back':'out-fwd'); old.style.pointerEvents='none'; setTimeout(()=>old.remove(),400); });
+  // progress & nav
+  const pct=vs.length>1?Math.round(i/(vs.length-1)*100):0;
+  $('#progress i').style.width=pct+'%'; $('#pct').textContent=step.k==='welcome'?'':pct+'% complete';
+  $('#prevBtn').disabled = i===0; $('#nextBtn').disabled = step.k==='end'|| (step.k==='welcome') || (step.k==='booking' && !state.booking);
+  $('#foot').style.display = (step.k==='welcome'||step.k==='end')?'none':'flex';
+  document.title = BRAND_NAME;
+  const f=$('#in',el)||$('[data-act=next]',el);
+  setTimeout(()=>{ try{ if(f&&(step.k==='q'||step.k==='welcome')) f.focus({preventScroll:true}); }catch(e){} },step.k==='q'?420:50);
+  if(step.k==='booking' && CAL_LINK && !state.booking) initCalEmbed();
+  if(step.k==='end' && state.submitted) setStatus(thanksMessage());
+  saveState();
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+function go(key,dir){ state.cur=key; render(dir||'fwd'); }
+function current(){ const vs=visible(); return vs[curIndex(vs)]; }
+function next(){
+  const vs=visible(), i=curIndex(vs), s=vs[i];
+  if(s.k==='q' && !validate(s.q)) return;
+  if(s.k==='booking' && !state.booking){ const e=$('#err'); if(e) e.textContent='Please book a time to continue — it’s required.'; return; }
+  if(state.returnToEnd && s.k==='q'){ state.returnToEnd=false; go('end','fwd'); return; }
+  if(i<vs.length-1){ if(s.k==='welcome') state.started=true; go(vs[i+1].key,'fwd'); }
+}
+function prev(){
+  const vs=visible(), i=curIndex(vs); state.returnToEnd=false;
+  if(i>0) go(vs[i-1].key,'back');
+}
+function validate(q){
+  const show=msg=>{ const e=$('#err'); if(e) e.textContent=msg; const inp=$('#in'); if(inp){ inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); inp.focus(); } };
+  if(q.type==='gauges'){
+    if(!gaugesComplete(q)){ show('Please slide to choose a rating for each item.'); return false; }
+    return true;
+  }
+  const v=((A()[q.id]||{}).text||'').trim();
+  if(q.inputType==='email' && v && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){ show('That doesn’t look like a valid email address.'); return false; }
+  if(!q.required) return true;
+  if(!v){ show('This one’s needed so we know who you are.'); return false; }
+  return true;
+}
+function gaugesComplete(q){
+  const sel=((A()[q.source]||{}).sel||[]);
+  const vals=((A()[q.id]||{}).values||{});
+  return sel.length>0 && sel.every(i=>vals[i]===0||vals[i]>0);
+}
+
+/* ============================================================
+   INPUT HANDLING
+   ============================================================ */
+function setAns(id,patch){ state.answers[id]=Object.assign({},state.answers[id],patch); saveState(); }
+function setGauge(q,itemIndex,valueIndex){
+  const values=Object.assign({},((A()[q.id]||{}).values||{}));
+  values[itemIndex]=valueIndex;
+  setAns(q.id,{values});
+  refreshGauges(q);
+}
+function refreshGauges(q){
+  const scr=$('.screen:not(.out-fwd):not(.out-back)',stage); if(!scr) return;
+  const vals=((A()[q.id]||{}).values||{});
+  $$('.gauge-card',scr).forEach(card=>{
+    const i=+card.dataset.g, idx=vals[i], has=(idx===0||idx>0);
+    card.classList.toggle('untouched',!has);
+    const v=$('.val',card); if(v){ v.classList.toggle('empty',!has); v.textContent=has?q.opts[idx]:'Slide to choose'; }
+    const r=$('.g-range',card); if(r&&has) r.value=idx;
+    $$('.tick',card).forEach(t=>t.classList.toggle('on',has && +t.dataset.opt===idx));
+  });
+  const er=$('#err',scr); if(er) er.textContent='';
+}
+
+function selectOpt(q,i){
+  const a=A()[q.id]||{}; let sel=(a.sel||[]).slice();
+  const isOther=q.opts[i]===O;
+  if(q.type==='multi'){ sel=sel.includes(i)?sel.filter(x=>x!==i):sel.concat(i); }
+  else if(q.type==='slider'){ sel = (sel.length===1&&sel[0]===i&&isOther)?[]:[i]; }
+  else { sel=[i]; }
+  setAns(q.id,{sel});
+  refreshChoice(q);
+  if(q.id==='priority') syncGauges('priority','priorityGauges');
+  if(q.id==='hoursArea') syncGauges('hoursArea','hoursGauges');
+  const nowOther=isOther && sel.includes(i);
+  if(nowOther){ const oi=$('#otherIn'); if(oi) setTimeout(()=>oi.focus(),30); }
+}
+function refreshChoice(q){
+  const a=A()[q.id]||{}; const sel=a.sel||[];
+  const scr=$('.screen:not(.out-fwd):not(.out-back)',stage); if(!scr) return;
+  if(q.type==='slider'){
+    const real=q.opts.filter(o=>o!==O); const idx=(sel.length&&q.opts[sel[0]]!==O)?sel[0]:null;
+    const sl=$('#sl',scr); sl.classList.toggle('untouched',idx===null);
+    const v=$('#slval',scr); v.classList.toggle('empty',idx===null);
+    v.textContent=idx===null?(sel.length?'(see below)':'Slide to choose'):real[idx];
+    if(idx!==null) $('#range',scr).value=idx;
+    $$('.tick',scr).forEach((t,i)=>t.classList.toggle('on',i===idx));
+    $$('.opt',scr).forEach(o=>o.classList.toggle('on',sel.includes(+o.dataset.opt)));
+  } else {
+    $$('.opt',scr).forEach(o=>{ const on=sel.includes(+o.dataset.opt); o.classList.toggle('on',on); o.setAttribute('aria-checked',on); });
+  }
+  const w=$('#otherWrap',scr); if(w) w.hidden=!otherSel(q,a);
+  const btn=$('[data-act=next]',scr); if(btn && !q.required && btn.firstChild) btn.firstChild.textContent=(isAnswered(q)?'OK':'Skip')+' ';
+}
+
+stage.addEventListener('click',e=>{
+  const t=e.target.closest('[data-opt],[data-act]'); if(!t) return;
+  const step=current();
+  if(step.k==='q' && step.q.type==='gauges' && t.dataset.g!==undefined && t.dataset.opt!==undefined){ setGauge(step.q, +t.dataset.g, +t.dataset.opt); return; }
+  if(t.dataset.opt!==undefined && step.k==='q'){ selectOpt(step.q,+t.dataset.opt); return; }
+  switch(t.dataset.act){
+    case 'start': state.started=true; if(state.resume && visible().some(s=>s.key===state.resume)){ const k=state.resume; state.resume=null; go(k,'fwd'); } else next(); break;
+    case 'restart': resetAll(); break;
+    case 'next': next(); break;
+    case 'back': prev(); break;
+    case 'edit': state.returnToEnd=true; go('q:'+t.dataset.id,'back'); break;
+    case 'pdf': printSummary(); break;
+    case 'copy': copyAnswers(); break;
+    case 'txt': download('questionnaire-answers.txt','text/plain',plainText()); break;
+    case 'json': download('questionnaire-answers.json','application/json',JSON.stringify(buildPayload(),null,2)); break;
+    case 'reset': if(confirm('This will clear all your answers on this device. Continue?')) resetAll(); break;
+    case 'retry': case 'submit': submitNow(); break;
+    case 'simbook': simulateBooking(); break;
+    case 'gobooking': go('booking','back'); break;
+  }
+});
+stage.addEventListener('input',e=>{
+  const step=current(); if(step.k!=='q') return; const q=step.q;
+  if(e.target.id==='in'){ setAns(q.id,{text:e.target.value}); const er=$('#err'); if(er) er.textContent=''; updateSkipLabel(q); }
+  else if(e.target.id==='otherIn') setAns(q.id,{other:e.target.value});
+  else if(e.target.id==='noteIn') setAns(q.id,{note:e.target.value});
+  else if(e.target.id==='range'){ const i=+e.target.value; setAns(q.id,{sel:[i]}); refreshChoice(q); }
+  else if(e.target.classList.contains('g-range')){ setGauge(q, +e.target.dataset.g, +e.target.value); }
+});
+function updateSkipLabel(q){ const scr=$('.screen:not(.out-fwd):not(.out-back)',stage); const btn=scr&&$('[data-act=next]',scr); if(btn&&!q.required&&btn.firstChild&&btn.firstChild.nodeType===3) btn.firstChild.textContent=(isAnswered(q)?'OK':'Skip')+' '; }
+
+document.addEventListener('keydown',e=>{
+  const step=current(); const tag=(e.target.tagName||'').toLowerCase();
+  const typing = tag==='input'&&e.target.type!=='range' || tag==='textarea';
+  if(e.key==='Enter'){
+    if(e.isComposing) return;
+    if(tag==='textarea' && e.shiftKey) return;           // new line
+    if(tag==='button' && !e.target.classList.contains('opt') && !e.target.classList.contains('tick')) return; // let buttons act normally
+    if(e.target.closest('.summary')) return;
+    e.preventDefault();
+    if(step.k==='end') return;
+    if(step.k==='welcome'){ state.started=true; if(state.resume && visible().some(s=>s.key===state.resume)){ const k=state.resume; state.resume=null; go(k,'fwd'); return; } }
+    next(); return;
+  }
+  if(typing || e.ctrlKey||e.metaKey||e.altKey) return;
+  if(step.k==='q' && step.q.opts && step.q.type!=='gauges' && /^[a-z]$/i.test(e.key)){
+    const i=LETTERS.indexOf(e.key.toUpperCase());
+    if(i>=0 && i<step.q.opts.length){ e.preventDefault(); selectOpt(step.q,i); }
+  }
+  if(e.key==='ArrowUp' && tag!=='input'){ e.preventDefault(); prev(); }
+  if(e.key==='ArrowDown' && tag!=='input' && step.k!=='end'){ e.preventDefault(); next(); }
+});
+$('#prevBtn').addEventListener('click',prev);
+$('#nextBtn').addEventListener('click',next);
+
+function resetAll(){
+  state={answers:{},cur:'welcome',submitted:false,started:false,resume:null,booking:null}; try{localStorage.removeItem(STORAGE_KEY);}catch(e){}
+  render('back');
+}
+
+/* ============================================================
+   EXPORT: print / copy / download / webhook
+   ============================================================ */
+function printSummary(){
+  fillPrintArea();
+  setTimeout(()=>window.print(),50);
+}
+function fillPrintArea(){
+  const p=buildPayload(); let h=`<h1>${esc(BRAND_NAME)}</h1><div class="pmeta">${esc(p.client.name)} · ${esc(p.client.company)} · ${esc(p.client.email||'')} · ${esc(p.client.phone||'')}<br>${esc(new Date().toLocaleString())}</div>`;
+  const focus=p.phase2;
+  h+=`<h3>Phase 2 focus</h3><div class="r"><b>Based on the first answers</b><span>${esc(focus.fallback?'All topics (no lettered priority was picked)':focus.ranked.map(t=>t.title+(topicScoreLabel(t)?' — '+topicScoreLabel(t):'')).join('\n'))}</span></div>`;
+  h+=`<div class="r"><b>Prototype session (Google Meet)</b><span>${esc(p.booking?((fmtWhen(p.booking.startTime)||'Booked')+(p.booking.meetingUrl?'\n'+p.booking.meetingUrl:'')):'Not booked yet')}</span></div>`;
+  let last='';
+  for(const r of collect()){
+    if(CONTACT_IDS.includes(r.q.id)) continue;
+    const sec=SEC_LABEL(r.q.sec); if(sec!==last){ h+=`<h3>${esc(sec)}</h3>`; last=sec; }
+    h+=`<div class="r"><b>${esc(titleOf(r.q))}${r.q.topic?' ('+esc(topicById(r.q.topic).title)+')':''}</b><span>${esc(r.text||'(skipped)')}</span></div>`;
+  }
+  $('#print-area').innerHTML=h;
+}
+window.addEventListener('beforeprint',fillPrintArea);
+
+function copyAnswers(){
+  const txt=plainText();
+  const done=()=>toast('Answers copied to clipboard');
+  if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(txt).then(done,()=>fallbackCopy(txt,done)); }
+  else fallbackCopy(txt,done);
+}
+function fallbackCopy(txt,done){
+  const ta=document.createElement('textarea'); ta.value=txt; ta.style.cssText='position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){ toast('Couldn’t copy — try “Save .txt” instead'); }
+  ta.remove();
+}
+function download(name,type,content){
+  const url=URL.createObjectURL(new Blob([content],{type:type+';charset=utf-8'}));
+  const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function setStatus(msg,bad,retry){
+  const el=$('#subStatus'); if(!el) return; el.hidden=false; el.className='status'+(bad?' bad':'');
+  el.innerHTML=esc(msg)+(retry?' <button class="btn ghost small" data-act="retry" style="margin-left:8px">Try again</button>':'');
+}
+function thanksMessage(){
+  const b=state.booking; const when=b&&b.startTime?fmtWhen(b.startTime):'';
+  return when?`Thanks! See you on ${when}.`:'Thanks! Your answers have been sent.';
+}
+let submitting=false;
+async function submitNow(){
+  if(submitting||state.submitted) return;
+  if(!state.booking){ setStatus('Please book your prototype session before submitting.',true); return; }
+  if(!SUBMIT_WEBHOOK_URL){ setStatus('Submitting isn’t set up yet (SUBMIT_WEBHOOK_URL is empty). Please download or copy your answers and send them to us directly.',true); return; }
+  submitting=true;
+  const btn=$('#submitBtn'); if(btn){ btn.disabled=true; btn.textContent='Sending…'; }
+  setStatus('Sending your answers…');
+  try{
+    const r=await fetch(SUBMIT_WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(buildPayload())});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    state.submitted=true; state.submittedAt=new Date().toISOString(); saveState();
+    if(btn){ btn.textContent='Submitted ✓'; btn.disabled=true; }
+    setStatus('✓ '+thanksMessage());
+    $$('.sum-edit').forEach(b=>b.remove());
+    const h1=$('.screen h1'); if(h1) h1.textContent='Thank you'+(firstName()?', '+firstName():'')+'.';
+    const ld=$('.screen .lead'); if(ld) ld.textContent='Your answers and booking have been sent to us.';
+    const kk=$('.screen .kicker'); if(kk) kk.textContent='All done';
+  }catch(err){
+    if(btn){ btn.disabled=false; btn.textContent='Submit'; }
+    setStatus('We couldn’t send your answers just now ('+(err&&err.message||'network error')+'). Please try again, or download a copy and email it to us.',true,true);
+  }finally{ submitting=false; }
+}
+
+/* ============================================================
+   CAL.COM BOOKING (inline embed)
+   Docs: https://cal.com/help/embedding/embed-events  (event: bookingSuccessfulV2, payload in e.detail.data)
+   ============================================================ */
+let calReady=false;
+function loadCalSnippet(){
+  // Official Cal.com embed loader snippet (no namespace)
+  (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, CAL_EMBED_JS, "init");
+}
+function onCalEvent(e){
+  // bookingSuccessfulV2 / rescheduleBookingSuccessfulV2: e.detail.data = {uid,title,startTime,endTime,eventTypeId,status,videoCallUrl,...}
+  const d=(e&&e.detail&&e.detail.data)||{};
+  recordBooking({uid:d.uid, title:d.title, startTime:d.startTime, endTime:d.endTime, status:d.status,
+                 meetingUrl:d.videoCallUrl, eventTypeId:d.eventTypeId});
+}
+function recordBooking(d,simulated){
+  state.booking={uid:d.uid||null, title:d.title||null, startTime:d.startTime||null, endTime:d.endTime||null, status:d.status||null,
+                 meetingUrl:d.meetingUrl||null, eventTypeId:(d.eventTypeId===0||d.eventTypeId)?d.eventTypeId:null,
+                 bookedAt:new Date().toISOString(), simulated:!!simulated};
+  state.submitted=false; saveState(); refreshBookingUI();
+}
+function refreshBookingUI(){
+  const cur=current(); if(!cur||cur.k!=='booking') return;
+  const scr=$('.screen:not(.out-fwd):not(.out-back)',stage); if(!scr) return;
+  const ok=$('#bookOk',scr); if(ok){ ok.hidden=!state.booking; ok.innerHTML=bookingCardHTML(); }
+  const nb=$('#bookNext',scr); if(nb) nb.disabled=!state.booking;
+  const h=$('#bookHint',scr); if(h) h.textContent=state.booking?'':'Booking a time is required to continue';
+  const er=$('#err',scr); if(er) er.textContent='';
+  $('#nextBtn').disabled=!state.booking;
+  if(ok&&state.booking) try{ ok.scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(e){}
+}
+function simulateBooking(){
+  if(!DEV_MODE) return;
+  const start=new Date(Date.now()+15*86400000); start.setHours(10,0,0,0);
+  const end=new Date(start.getTime()+30*60000);
+  recordBooking({uid:'sim-'+Math.random().toString(36).slice(2,10), title:'Workflow prototype session (simulated)', startTime:start.toISOString(), endTime:end.toISOString(),
+                 status:'accepted', meetingUrl:'https://meet.google.com/sim-ulated-000'},true);
+}
+function initCalEmbed(){
+  if(!CAL_LINK || !$('#cal-embed')) return;
+  if(!calReady){
+    loadCalSnippet();
+    Cal('init',{origin:CAL_ORIGIN});
+    Cal('on',{action:'bookingSuccessfulV2',callback:onCalEvent});
+    Cal('on',{action:'rescheduleBookingSuccessfulV2',callback:onCalEvent});
+    calReady=true;
+  }
+  const A_=A(); const get=id=>((A_[id]||{}).text||'').trim();
+  const config={layout:'month_view', theme:'light'};
+  if(get('name')) config.name=get('name');
+  if(get('email')) config.email=get('email');
+  if(get('phone')) config.attendeePhoneNumber=get('phone');   // best-effort: used only if the event has a phone field
+  const top=rankedTopics().topics.slice(0,3).map(t=>t.title);
+  if(!rankedTopics().fallback && top.length) config.notes='Questionnaire focus: '+top.join('; ');
+  config['metadata[source]']='client-questionnaire';
+  if(get('company')) config['metadata[company]']=get('company');
+  Cal('inline',{elementOrSelector:'#cal-embed', calLink:CAL_LINK, layout:'month_view', config});
+  Cal('ui',{theme:'light', hideEventTypeDetails:false, layout:'month_view', styles:{branding:{brandColor:'#245a52'}}});
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+$('#brandName').textContent=BRAND_NAME;
+loadState();
+if(state.cur!=='welcome'){ state.resume=state.cur; state.cur='welcome'; }
+render('fwd');
+</script>
+</body>
+</html>
